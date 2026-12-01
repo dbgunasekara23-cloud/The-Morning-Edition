@@ -1,0 +1,186 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600;1,700&family=UnifrakturMaguntia&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-paper: #F5EFE5;          /* Main background */
+  --color-paper-tint: #E8DDCC;     /* Secondary surfaces */
+  --color-paper-dark: #DECDB8;     /* Deeper secondary tint */
+  --color-card: #FFFAF2;           /* Article surfaces */
+  --color-ink: #30251F;            /* Primary text and headlines */
+  --color-ink-light: #705F52;      /* Secondary text */
+  --color-ink-muted: #705F52;      /* Secondary muted text */
+  --color-rule: #CBBBA7;           /* Borders */
+  --color-rule-strong: #30251F;    /* Heavy rules */
+  --color-hover: #E8DDCC;          /* Hover surface */
+  --color-accent: #A65C3B;         /* Terracotta accent */
+  --color-accent-hover: #8D4B2E;   /* Terracotta dark hover */
+  --color-headline: #30251F;       /* Primary headlines */
+  --color-headline-hover: #A65C3B; /* Headline hover */
+}
+
+.dark {
+  --color-paper: #12171D;          /* Preserved dark charcoal background */
+  --color-paper-tint: #182028;     /* Preserved secondary dark tint */
+  --color-paper-dark: #242E38;     /* Preserved deeper dark tint */
+  --color-card: #1D252E;           /* Preserved dark card surface */
+  --color-ink: #F0EDE6;            /* Warm off-white primary text */
+  --color-ink-light: #C0B7AC;      /* Warm off-white secondary text */
+  --color-ink-muted: #9C9388;      /* Warm muted secondary text */
+  --color-rule: #374450;           /* Preserved dark borders */
+  --color-rule-strong: #F0EDE6;    /* Warm off-white strong rules */
+  --color-hover: #242E38;          /* Dark hover */
+  --color-accent: #D48B6A;         /* Warm muted terracotta for dark mode */
+  --color-accent-hover: #E2A082;   /* Hover terracotta for dark mode */
+  --color-headline: #F0EDE6;       /* Warm off-white headlines */
+  --color-headline-hover: #D48B6A; /* Dark mode headline hover */
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: 'Times New Roman', Times, 'Newsreader', Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  padding: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Classical Newspaper Rules & Borders */
+.rule-single {
+  border-top: 1px solid var(--color-rule-strong);
+}
+
+.rule-faint {
+  border-top: 1px solid var(--color-rule);
+}
+
+.rule-faint-b {
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.rule-faint-r {
+  border-right: 1px solid var(--color-rule);
+}
+
+.rule-double {
+  border-top: 3px double var(--color-rule-strong);
+}
+
+.rule-double-b {
+  border-bottom: 3px double var(--color-rule-strong);
+}
+
+.rule-heavy {
+  border-top: 2px solid var(--color-rule-strong);
+}
+
+.rule-heavy-b {
+  border-bottom: 2px solid var(--color-rule-strong);
+}
+
+/* Editorial Drop Cap */
+.editorial-drop-cap::first-letter {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 3.5rem;
+  line-height: 0.85;
+  float: left;
+  margin-top: 0.12rem;
+  margin-right: 0.65rem;
+  margin-bottom: -0.1rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+/* Authentic Newspaper Columns */
+.newspaper-columns-2 {
+  column-count: 2;
+  column-gap: 2rem;
+  column-rule: 1px solid var(--color-rule);
+}
+
+.newspaper-columns-3 {
+  column-count: 3;
+  column-gap: 1.75rem;
+  column-rule: 1px solid var(--color-rule);
+}
+
+@media (max-width: 768px) {
+  .newspaper-columns-2,
+  .newspaper-columns-3 {
+    column-count: 1;
+    column-gap: 0;
+    column-rule: none;
+  }
+}
+
+/* Reader Font Size Modes */
+.reader-size-normal {
+  font-size: 17px;
+  line-height: 1.65;
+}
+@media (min-width: 640px) {
+  .reader-size-normal {
+    font-size: 18px;
+    line-height: 1.65;
+  }
+}
+
+.reader-size-large {
+  font-size: 19px;
+  line-height: 1.7;
+}
+@media (min-width: 640px) {
+  .reader-size-large {
+    font-size: 20px;
+    line-height: 1.7;
+  }
+}
+
+.reader-size-editorial {
+  font-size: 21px;
+  line-height: 1.75;
+}
+@media (min-width: 640px) {
+  .reader-size-editorial {
+    font-size: 22px;
+    line-height: 1.75;
+  }
+}
+
+/* Article Body Typography Defaults */
+.article-body-text {
+  font-family: 'Times New Roman', Times, 'Newsreader', Georgia, serif;
+  font-size: 17px;
+  line-height: 1.65;
+  color: #171717;
+}
+@media (min-width: 640px) {
+  .article-body-text {
+    font-size: 18px;
+    line-height: 1.65;
+  }
+}
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Print Styles */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

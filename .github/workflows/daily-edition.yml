@@ -1,0 +1,109 @@
+name: Daily Morning Edition Publisher
+
+on:
+  schedule:
+    # 00:45 UTC = 06:15 Asia/Colombo (UTC+05:30) every morning
+    # Ingestion begins at 06:15 to finalize edition publication by 07:00 Asia/Colombo target
+    - cron: '45 0 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force re-publication even if today is already published'
+        required: false
+        default: 'false'
+        type: boolean
+      targetDate:
+        description: 'Specific edition date override (YYYY-MM-DD)'
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  publish-edition:
+    name: Run Editorial Ingestion & Publishing Pipeline
+    # Safeguard: Disabled by default on template/fork repositories until you set
+    # Repository Variable ENABLE_DAILY_PUBLISH=true alongside your own
+    # PRODUCTION_URL and CRON_SECRET repository secrets.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.ENABLE_DAILY_PUBLISH == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Trigger Automated Publication
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ secrets.PRODUCTION_URL || secrets.VERCEL_PROJECT_URL }}
+          FORCE_PUBLISH: ${{ inputs.force || 'false' }}
+          TARGET_DATE: ${{ inputs.targetDate || '' }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "::error::PRODUCTION_URL secret is not configured in GitHub repository secrets."
+            exit 1
+          fi
+
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::CRON_SECRET secret is not configured in GitHub repository secrets."
+            exit 1
+          fi
+
+          # Strip trailing slashes
+          CLEAN_URL=$(echo "$APP_URL" | sed 's:/*$::')
+          ENDPOINT="$CLEAN_URL/api/cron/publish"
+
+          echo "================================================================="
+          echo "📰 THE MORNING EDITION — DAILY PUBLISHING DISPATCH"
+          echo "Schedule: 06:15 Asia/Colombo (00:45 UTC) -> 07:00 Target"
+          echo "Endpoint: $ENDPOINT"
+          echo "================================================================="
+
+          PAYLOAD="{\"force\": $FORCE_PUBLISH, \"targetDate\": \"$TARGET_DATE\"}"
+
+          # Retry loop: 3 attempts with 30-second backoff to handle runner delay or cold start
+          MAX_RETRIES=3
+          RETRY_DELAY=30
+          ATTEMPT=1
+          SUCCESS=0
+
+          while [ $ATTEMPT -le $MAX_RETRIES ]; do
+            echo "Publication attempt $ATTEMPT of $MAX_RETRIES..."
+            
+            HTTP_RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}\nTIME_TOTAL:%{time_total}" \
+              -X POST "$ENDPOINT" \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $CRON_SECRET" \
+              -d "$PAYLOAD" \
+              --max-time 180)
+
+            HTTP_BODY=$(echo "$HTTP_RESPONSE" | sed -e '/HTTP_STATUS:/,$d')
+            HTTP_STATUS=$(echo "$HTTP_RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
+            TIME_TOTAL=$(echo "$HTTP_RESPONSE" | grep "TIME_TOTAL:" | cut -d':' -f2)
+
+            echo "HTTP Status: $HTTP_STATUS (Elapsed: ${TIME_TOTAL}s)"
+            echo "Response: $HTTP_BODY"
+
+            if [ "$HTTP_STATUS" = "200" ]; then
+              echo "✓ Publication pipeline succeeded or edition is already published."
+              SUCCESS=1
+              break
+            elif [ "$HTTP_STATUS" = "409" ]; then
+              echo "ℹ️ Publishing pipeline currently locked by another active process. Will retry..."
+            else
+              echo "⚠️ Publishing endpoint returned error code $HTTP_STATUS."
+            fi
+
+            if [ $ATTEMPT -lt $MAX_RETRIES ]; then
+              echo "Waiting ${RETRY_DELAY}s before retry..."
+              sleep $RETRY_DELAY
+            fi
+
+            ATTEMPT=$((ATTEMPT + 1))
+          done
+
+          if [ $SUCCESS -ne 1 ]; then
+            echo "::error::Daily publication pipeline failed after $MAX_RETRIES attempts."
+            exit 1
+          fi
+
+          echo "================================================================="
+          echo "🏆 THE MORNING EDITION DISPATCH COMPLETE"
+          echo "================================================================="

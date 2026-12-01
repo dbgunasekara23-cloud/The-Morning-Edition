@@ -1,0 +1,37 @@
+{
+  "name": "The Morning Edition",
+  "short_name": "Morning Edition",
+  "description": "A premium, private, AI-assisted digital newspaper delivered daily at 07:00 Asia/Colombo.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F5EFE5",
+  "theme_color": "#F5EFE5",
+  "categories": ["news", "magazines", "education"],
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png?v=3",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512x512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512x512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/apple-touch-icon.png?v=3",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
